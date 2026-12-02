@@ -37,21 +37,32 @@ MAX_CHARS = 180
 MAX_WORDS = 25
 
 
-def main() -> None:
-    text = LABEL.strip()
+def validate(text: str) -> list[str]:
+    """Return every way the label breaks the brief's gate, if any."""
+    problems: list[str] = []
     if not text:
-        raise SystemExit("refusing to write an empty entry")
-    if "\n" in text:
-        raise SystemExit("entry must be a single line")
+        problems.append("refusing to write an empty entry")
+    if "\n" in text or "\r" in text:
+        problems.append("entry must be a single line")
     if len(text) > MAX_CHARS:
-        raise SystemExit(
+        problems.append(
             f"label is {len(text)} characters, over the {MAX_CHARS} limit"
         )
     words = text.split()
     if len(words) > MAX_WORDS:
-        raise SystemExit(
+        problems.append(
             f"label is {len(words)} words, over the {MAX_WORDS} limit"
         )
+    if text != text.strip():
+        problems.append("entry has leading or trailing white space")
+    return problems
+
+
+def main() -> None:
+    text = LABEL.strip()
+    problems = validate(text)
+    if problems:
+        raise SystemExit("; ".join(problems))
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(text, encoding="utf-8")
     print(text)
